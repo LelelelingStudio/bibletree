@@ -31,7 +31,7 @@ apply.
 ## Supported Versions
 
 There's a single rolling version: whatever is deployed at
-https://bible-people.wazzac.dev from the `main` branch. Fixes are applied there
+https://bibletree.leleleling.site from the `main` branch. Fixes are applied there
 directly. Released versions are listed in [`CHANGELOG.md`](./CHANGELOG.md), but
 older versions are not maintained.
 

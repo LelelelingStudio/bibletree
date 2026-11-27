@@ -1,5 +1,5 @@
 /* =========================================================================
-   APP — People of the Bible (main.js)
+   APP — Bibletree (main.js)
    The data lives in data-nt.js and data-ot.js, which index.html loads
    before this file. Everything below is registry, layout and rendering.
    ========================================================================= */
@@ -48,7 +48,7 @@ const tY = d => d.id===META.hub ? H*0.46 : (CENT[d.cat]?CENT[d.cat][1]:H*0.5);
 
 // --- saved-arrangement persistence (works when opened in a real browser;
 //     silently no-ops in sandboxes where storage is blocked)
-let PIN_KEY = "bible-people-map:nt:pins:v1";
+let PIN_KEY = "bibletree:nt:pins:v1";
 function loadPins(){ try{ const r=localStorage.getItem(PIN_KEY); return r?JSON.parse(r):null; }catch(e){ return null; } }
 function savePins(){
   try{
@@ -182,7 +182,7 @@ function fitView(dur){
 }
 
 /* ---------- layout modes: "default" (clustered force layout) / "structured" (time-ordered grid) ---------- */
-let LAYOUT_KEY = "bible-people-map:nt:layout:v1";
+let LAYOUT_KEY = "bibletree:nt:layout:v1";
 let layoutMode = "default", structTargets = {};
 function loadLayoutMode(){ try{ return localStorage.getItem(LAYOUT_KEY)==="structured"?"structured":"default"; }catch(e){ return "default"; } }
 function saveLayoutMode(){ try{ localStorage.setItem(LAYOUT_KEY, layoutMode); }catch(e){/* session only */} }
@@ -798,7 +798,7 @@ function closePosterModal(){
    canonical address, not wherever the page happens to be served from. */
 const shareModal=document.getElementById("shareModal");
 const SHARE_URL=(document.querySelector('link[rel="canonical"]')||{}).href||location.href;
-const SHARE_TEXT="People of the Bible: an interactive map of who's who in Scripture, from Genesis to Revelation";
+const SHARE_TEXT="Bibletree: an interactive map of who's who in Scripture, from Genesis to Revelation";
 const enc=encodeURIComponent;
 document.getElementById("shareX").href=`https://x.com/intent/post?text=${enc(SHARE_TEXT)}&url=${enc(SHARE_URL)}`;
 document.getElementById("shareFacebook").href=`https://www.facebook.com/sharer/sharer.php?u=${enc(SHARE_URL)}`;
@@ -1039,8 +1039,8 @@ function loadTestament(key){
   TESTAMENT=key;
   const ds=DATASETS[key];
   CAT=ds.CAT; PEOPLE=ds.PEOPLE; LINKS=ds.LINKS; TL_EVENTS=ds.EVENTS; TL_LIVES=ds.LIVES; META=ds.META;
-  PIN_KEY="bible-people-map:"+key+":pins:v1";
-  LAYOUT_KEY="bible-people-map:"+key+":layout:v1";
+  PIN_KEY="bibletree:"+key+":pins:v1";
+  LAYOUT_KEY="bibletree:"+key+":layout:v1";
   structuredSig="";
   // reset UI state
   clashActive=null; clashPanel.classList.remove("show");

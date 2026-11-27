@@ -1,7 +1,7 @@
 {
-  "name": "people-of-the-bible",
+  "name": "bibletree",
   "private": true,
-  "version": "1.4.1-beta",
+  "version": "0.1.0",
   "description": "An interactive relationship map of biblical figures (D3.js).",
   "type": "module",
   "scripts": {

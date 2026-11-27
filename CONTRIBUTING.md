@@ -1,4 +1,4 @@
-# Contributing to People of the Bible
+# Contributing to Bibletree
 
 Thanks for considering a contribution. This is a small, hand-curated dataset
 project — the biggest thing that keeps it trustworthy is that every fact is

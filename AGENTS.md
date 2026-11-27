@@ -4,10 +4,12 @@ Instructions for any AI coding agent (Claude Code, Codex, Cursor, Copilot, …) 
 
 ## What this project is
 
-"People of the Bible" — a single-page relationship map of biblical figures, rendered as an interactive D3.js force graph with a secondary timeline view. Two datasets: Old Testament and New Testament, toggled in the UI. In the New Testament, Jesus is the hub, at the centre of the map, with God the Father and the Holy Spirit beside him in circles of the same size. In the Old Testament, God (the LORD) is the hub, with the Spirit of God beside him.
+"Bibletree" — a single-page relationship map of biblical figures, rendered as an interactive D3.js force graph with a secondary timeline view. Two datasets: Old Testament and New Testament, toggled in the UI. In the New Testament, Jesus is the hub, at the centre of the map, with God the Father and the Holy Spirit beside him in circles of the same size. In the Old Testament, God (the LORD) is the hub, with the Spirit of God beside him.
 
-Live site: https://bible-people.wazzac.dev (Cloudflare Pages)
-Repo: https://github.com/wazzac/people-of-the-bible
+Live site: https://bibletree.leleleling.site
+Repo: https://github.com/LelelelingStudio/bibletree
+
+This project is based on [People of the Bible](https://github.com/wazzac/people-of-the-bible) by Warren Coetzee, under the MIT License. The original copyright notice stays in `LICENSE`; the instructions below describe how this fork is maintained.
 
 ## Source of truth
 
@@ -47,14 +49,14 @@ The maintainer's rules (decided once the New Testament was complete):
 
 ## Attribution
 
-The site credits both sources in the UI itself. A small line under the interaction hint (bottom-left of the graph, `.credits` in `index.html`) reads "Data drawn from Scripture and tradition · sources: Bible.com (give) · BibleProject.com (give)". It links to https://www.bible.com and https://bibleproject.com, and each "(give)" links to that organisation's giving page. It ends with "· built by Warren Coetzee as an open-source project": the name links to the maintainer's site, https://wazzac.dev, and "open-source project" to https://github.com/wazzac. Keep this in place; if the on-page wording changes, update it here too.
+The site credits both sources in the UI itself. A small line under the interaction hint (bottom-left of the graph, `.credits` in `index.html`) reads "Data drawn from Scripture and tradition · sources: Bible.com (give) · BibleProject.com (give) · an open-source project". It links to https://www.bible.com and https://bibleproject.com, and each "(give)" links to that organisation's giving page; "open-source project" links to https://github.com/LelelelingStudio/bibletree. Keep this source credit in place; if the on-page wording changes, update it here too.
 
 ## Search engines
 
-The site is public and open to crawlers. `index.html` carries the search metadata (`robots` index/follow, `description`, canonical URL `https://bible-people.wazzac.dev/`, Open Graph/Twitter tags with a 1200×630 preview picture, and a schema.org `WebApplication` JSON-LD block). These static files sit at the repo root, and `scripts/build.mjs` copies them into `dist/`:
+The site is public and open to crawlers. `index.html` carries the search metadata (`robots` index/follow, `description`, canonical URL `https://bibletree.leleleling.site/`, Open Graph/Twitter tags with a 1200×630 preview picture, and a schema.org `WebApplication` JSON-LD block). These static files sit at the repo root, and `scripts/build.mjs` copies them into `dist/`:
 - `robots.txt` and `sitemap.xml`;
-- `og-image.png`, the picture shown when the link is shared;
-- `apple-touch-icon.png`, the PNG icon;
+- `og-image.png`, bibletree's own preview picture shown when the link is shared;
+- `apple-touch-icon.png`, bibletree's own PNG icon;
 - `404.html`. Cloudflare Pages serves it with a real 404 status, so unknown addresses are not indexed as copies of the map. Keep the description and JSON-LD factual — they describe the map, not claims about Scripture. Update the sitemap's `<lastmod>` when a release changes the content.
 
 NIV quotations fall under Biblica's NIV copyright. `README.md` and `NOTICE.md` carry Biblica's standard notice (`LICENSE` is the plain MIT text only, so GitHub detects it as MIT — keep it that way). Biblica's terms allow up to 500 verses to be quoted without separate permission, provided the notice is shown, so keep quotations short phrases rather than whole passages.
@@ -89,7 +91,7 @@ And in `main.js`:
    - `DATASETS` — registry mapping `nt`/`ot` to the above six pieces; `TESTAMENT` selects the active one.
    - `linkDash()` — line style per tie: dashed for `spec`, dash-dot for `dev`, dotted when the note matches `UNSURE_RE`.
    - D3 force simulation, rendering, search, filters, timeline drawing, pan/zoom, tooltip and detail-panel logic.
-   - Layouts: **Default** (clustered by group centroid) and **Structured** (left to right, earliest to latest; each person's time comes from `LIVES`, else their `dates` text, else inferred through family links). Dragging pins a node (`fx`/`fy`). Pins and the chosen layout are saved per testament in `localStorage` (`bible-people-map:{nt|ot}:pins:v1` and `:layout:v1`).
+   - Layouts: **Default** (clustered by group centroid) and **Structured** (left to right, earliest to latest; each person's time comes from `LIVES`, else their `dates` text, else inferred through family links). Dragging pins a node (`fx`/`fy`). Pins and the chosen layout are saved per testament in `localStorage` (`bibletree:{nt|ot}:pins:v1` and `:layout:v1`).
    - `POSTERS` / `POSTER_BY_BOOK` — BibleProject book-overview poster lookup table, defined near `BOOK_CODES`/`bibleUrl()` since both share the same book-name parsing (`refBookName()`). Testament-agnostic (one flat table, not `NT_`/`OT_` split) since book names are already globally unique.
 
 The dataset **is** JavaScript source in `data-nt.js` and `data-ot.js` — edit those files directly. Don't invent a JSON/YAML layer, and don't split the data further, without discussing it with the maintainer first, since either would be a real architecture change.
