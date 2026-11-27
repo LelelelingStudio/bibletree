@@ -68,12 +68,16 @@ Spirit of God are at the centre of the map.
 - **Share.** The *Share* button sends the map to a friend on X, Facebook or
   LinkedIn, or copies the link. Nothing from those sites loads until you
   choose one.
+- **Both testaments.** The **双约 · Both** link opens `both.html`, with the Old
+  and New Testament maps side by side. Each pane is a full independent map
+  with its own timeline, filters and search; the language switch above them
+  applies to both.
 
 It's a static site: plain HTML, CSS and JavaScript (`index.html`, `main.css`,
 the data files `data-nt.js`, `data-ot.js` and `data-zh.js`, and `main.js` for the
-app itself), with D3.js loaded from a CDN. There is no framework. The only build
-step is a minify pass (esbuild) used for deployment; you don't need to install
-anything to view or edit the site locally.
+app itself), with D3.js loaded from a CDN. There is no framework, no bundler
+and no build step — the repository root **is** the site. Open `index.html` or
+serve this folder as the web root; nothing needs installing.
 
 ## Languages
 
@@ -167,34 +171,17 @@ dangling relationship links:
 node scripts/validate-data.mjs
 ```
 
-### Production build (minification)
-
-Deployment runs a minify-only build step so the site ships smaller CSS and JS.
-To run it locally:
-
-```
-npm install
-npm run build
-```
-
-This produces a `dist/` folder containing:
-- a minified `main.min.css`, `data-nt.min.js`, `data-ot.min.js` and
-  `main.min.js`;
-- an `index.html` rewritten to reference them.
-
-`dist/` must be served as its own web root, because its `index.html`
-references the minified files as siblings. For example: `npx serve dist`.
-
 ## Deployment
 
-Hosted on Cloudflare Pages, deploying automatically on push to the connected
-branch. `CNAME` pins the custom domain `bibletree.leleleling.site` and is copied
-into `dist/` by the build script.
+There is no build command and no output directory. Publish the repository root
+as the web root: `index.html`, `main.css`, the four `*.js` files, `CNAME`,
+`robots.txt`, `sitemap.xml` and `404.html` all sit together at the root and are
+served as-is. `CNAME` pins the custom domain `bibletree.leleleling.site`.
 
-**Cloudflare Pages build settings:**
+**Cloudflare Pages settings:**
 - Framework preset: `None`
-- Build command: `npm run build`
-- Build output directory: `dist`
+- Build command: *(leave empty)*
+- Build output directory: *(leave empty — publish the root)*
 
 ## Contributing
 

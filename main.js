@@ -17,7 +17,13 @@ let TESTAMENT="nt", CAT, PEOPLE, LINKS, TL_EVENTS, TL_LIVES, META;
    source data is never mutated and any field without a translation falls
    back to its English original. */
 const LANG_KEY="bibletree:lang:v1";
-let LANG=(()=>{ try{ return localStorage.getItem(LANG_KEY)==="zh"?"zh":"en"; }catch(e){ return "en"; } })();
+const QS=new URLSearchParams(location.search);
+const EMBED=QS.get("embed")==="1";
+let LANG=(()=>{
+  const q=QS.get("lang");
+  if(q==="zh"||q==="en") return q;
+  try{ return localStorage.getItem(LANG_KEY)==="zh"?"zh":"en"; }catch(e){ return "en"; }
+})();
 const t = s => LANG==="zh" ? (ZH.ui[s]||s) : s;
 
 function localizeDs(key, ds){
@@ -1169,8 +1175,9 @@ document.getElementById("langEN").onclick=()=>setLang("en");
 document.getElementById("langZH").onclick=()=>setLang("zh");
 
 // ---- initial load ----
+document.body.classList.toggle("embed",EMBED);
 captureStatic();
 document.getElementById("langEN").setAttribute("aria-pressed",(LANG==="en").toString());
 document.getElementById("langZH").setAttribute("aria-pressed",(LANG==="zh").toString());
 applyStaticI18n();
-loadTestament("nt");
+loadTestament(QS.get("test")==="ot"?"ot":"nt");

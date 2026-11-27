@@ -13,12 +13,18 @@ This project is based on [People of the Bible](https://github.com/wazzac/people-
 
 ## Bilingual (English / 中文)
 
+`both.html` shows both testaments at once by embedding `index.html` twice with
+`?test=ot|nt&embed=1&lang=…`; `embed=1` hides the header toggles inside a pane.
+Each pane is a completely independent map instance, so there are no shared
+person ids, filters or timeline scales. The parent page's language switch
+reloads both panes with the chosen `lang`.
+
 Both languages are shown at once as a switch, not two sites. English is the source of truth: `data-nt.js` and `data-ot.js` are never translated in place. `data-zh.js` is a Chinese overlay and `main.js` applies it to a **copy** of the active dataset at `loadTestament()` time (`localizeDs()`); anything absent from the overlay falls back to the English original, so adding one translated field can never remove information. The language choice lives in `localStorage` as `bibletree:lang:v1`.
 
 - UI strings go in `ZH.ui` (the English text is the key), `ZH.cat`, `ZH.meta`, `ZH.events`, `ZH.types`, `ZH.books`, `ZH.role` and `ZH.clash`.
 - Person translations go in `ZH.people.{nt|ot}[id]` (`name`, `short`, `aliases`, `dates`, `desc`, `notconfused`, `clash`, `clashtag`). A broad `ZH.shortNames` map fills in names by English `short` when there is no full entry.
 - Never invent a Chinese name or fact. Chinese Scripture quotations must be the exact 和合本 (CUV) wording from the public-domain CUV data used by the sibling `lelele-read` / `holybible` projects, and must be marked as CUV rather than presented as a translation of the NIV wording. If a Chinese wording is not verified, leave that field in English.
-- `scripts/build.mjs` minifies `data-zh.js` alongside the other three scripts; `scripts/validate-data.mjs` loads it to catch syntax errors.
+- `scripts/validate-data.mjs` loads `data-zh.js` along with the two English data files to catch syntax errors.
 
 ## Source of truth
 
@@ -62,7 +68,7 @@ The site credits both sources in the UI itself. A small line under the interacti
 
 ## Search engines
 
-The site is public and open to crawlers. `index.html` carries the search metadata (`robots` index/follow, `description`, canonical URL `https://bibletree.leleleling.site/`, Open Graph/Twitter tags with a 1200×630 preview picture, and a schema.org `WebApplication` JSON-LD block). These static files sit at the repo root, and `scripts/build.mjs` copies them into `dist/`:
+The site is public and open to crawlers. `index.html` carries the search metadata (`robots` index/follow, `description`, canonical URL `https://bibletree.leleleling.site/`, Open Graph/Twitter tags with a 1200×630 preview picture, and a schema.org `WebApplication` JSON-LD block). These static files sit at the repo root and are published as-is (the root is the web root):
 - `robots.txt` and `sitemap.xml`;
 - `og-image.png`, bibletree's own preview picture shown when the link is shared;
 - `apple-touch-icon.png`, bibletree's own PNG icon;
@@ -74,7 +80,7 @@ Poster images require their **own** per-display attribution beyond that footer l
 
 ## Architecture
 
-No framework, no runtime dependencies — just plain files, plus a minify-only build step for deployment:
+No framework, no runtime dependencies and no build step — the repository root is the deployed site:
 - `index.html` — markup only: header (language, testament, Network/Timeline and Default/Structured layout toggles), controls bar, SVG stage, detail panel, timeline SVG, poster modal, share modal (X, Facebook, LinkedIn and Copy link; always shares the canonical URL). Links `main.css` and loads four plain `<script defer>` tags **in this order**: `data-nt.js`, `data-ot.js`, `data-zh.js`, `main.js`, after D3, which is also deferred. They share top-level `const`s through the normal global scope — no modules, no bundler. D3.js (cdnjs) and three Google Fonts (Cinzel, EB Garamond, JetBrains Mono) are pulled from CDN via `<script>`/`<link>` tags.
 - `main.css` — all CSS, using custom properties in `:root` for the color palette: one CSS var per group (e.g. `--fam`, `--twelve`, `--patri`), plus a separate `--tie-*` palette for the kinds of tie (link colors are deliberately distinct from group colors).
 - `data-nt.js` — the New Testament data, plus the link vocabulary both testaments use: `LG` (tie kinds → `--tie-*` colors), `UNSURE_RE` (the possible/disputed/traditional marker) and the `lk()` helper. That is why it must load before `data-ot.js`.
@@ -105,7 +111,7 @@ And in `main.js`:
 
 The dataset **is** JavaScript source in `data-nt.js` and `data-ot.js` — edit those files directly. Don't invent a JSON/YAML layer, and don't split the data further, without discussing it with the maintainer first, since either would be a real architecture change.
 
-`npm run build` (see `scripts/build.mjs`) uses esbuild to minify `main.css` and each of the four scripts on its own, and emits a `dist/` folder with a rewritten `index.html` pointing at `main.min.css`, `data-nt.min.js`, `data-ot.min.js`, `data-zh.min.js` and `main.min.js`. This is a minifier only — no bundling, no transpilation, no framework. Minifying saves little here (the files are mostly prose); Cloudflare's compression does the real work. For local development, just open `index.html` directly; it loads the unminified files and needs no build step.
+There is no build step. `index.html` loads `main.css`, `data-nt.js`, `data-ot.js`, `data-zh.js` and `main.js` directly as siblings; the platform serves those exact files. For local development, just open `index.html` or serve this folder as the web root.
 
 ## Data schema
 
@@ -186,28 +192,26 @@ Open `index.html` directly in a browser (or serve the folder) to check changes v
 node scripts/validate-data.mjs
 ```
 
-It evaluates `data-nt.js` then `data-ot.js` (the same order as `index.html`). Run it after editing data and before committing (CI runs it too, with the build, on every push and PR to `main` — `.github/workflows/ci.yml`).
+It evaluates `data-nt.js`, `data-ot.js` then `data-zh.js` (the same order as `index.html`). Run it after editing data and before committing (CI runs it on every push and PR to `main` — `.github/workflows/ci.yml`).
 - **Errors:** duplicate ids; missing `name`/`short`; unknown categories; unknown tie kinds (not in `LG`); dangling link references; `LIVES` entries with no matching person.
 - **Warnings:** missing `w` or `refs`; `clash` without `clashtag` (or the reverse); `clashNames` entries that nobody uses.
 
 It cannot check sourcing — that is a read-the-NIV step. Also run `node --check data-nt.js` (or `data-ot.js`) after large scripted edits.
 
-To sanity-check the production build locally: `npm install` (once), then `npm run build`, then serve the `dist/` folder as its own web root — `dist/index.html` references `main.min.css` and the three `*.min.js` files as siblings, so it must be served from `dist/`, not from the repo root.
-
 ## Deployment
 
-Cloudflare Pages. Build command: `npm run build`. Build output directory: `dist`. Pushing to `main` on GitHub deploys automatically — Cloudflare runs the esbuild minify step itself; there is nothing to build or commit locally.
+Publish the repository root as the web root. There is no build command, no output directory and nothing to install; Cloudflare Pages (or any static host) serves `index.html` and its sibling files exactly as committed.
 
 ## Working with the maintainer
 
 - **Don't commit or push unless asked.** When asked, commit to `main` with a title in the form `main: <summary>` and a body of no more than three sentences.
-- **Don't create release tags** — the maintainer tags releases. When preparing a release, date the `CHANGELOG.md` section (`## [x.y.z-beta] - YYYY-MM-DD`) and set the same version in `package.json` and `package-lock.json`.
+- **Don't create release tags** — the maintainer tags releases. When preparing a release, date the `CHANGELOG.md` section (`## [x.y.z-beta] - YYYY-MM-DD`) and set the same version in `package.json`.
 - Record notable changes in `CHANGELOG.md` (Keep a Changelog format) as you go.
 - When a fact's source is unclear, or a choice would change the architecture, ask rather than guess.
 
 ## Non-goals / things not to do without asking
 
-- Don't introduce a JS framework, bundler, transpiler, or any build step beyond the existing esbuild minify pass (`scripts/build.mjs`) — this project is deliberately dependency-light, and the minify step exists only to shrink `main.css` and the three scripts for production, not to compile or bundle anything.
+- Don't introduce a JS framework, bundler, transpiler or build step — the repo root is the deployed site, and everything must keep working by opening `index.html` directly.
 - Don't switch translations away from NIV for quotes/references.
 - Don't assert disputed dates or traditions as settled fact.
 - Don't make anything up — no invented relationships, dates, motives or details to fill a gap in the text.

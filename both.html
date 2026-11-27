@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex" />
+<title>Bibletree — Old & New Testament / 旧约与新约</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg" />
+<link rel="stylesheet" href="main.css" />
+</head>
+<body class="both">
+  <div class="both-bar">
+    <h1 id="bothTitle">Bibletree · 旧约 + 新约</h1>
+    <div class="viewtoggle langtoggle" role="group" aria-label="Choose language">
+      <button id="bothEN" aria-pressed="false" title="English">EN</button>
+      <button id="bothZH" aria-pressed="true" title="中文">中文</button>
+    </div>
+    <a class="both-back" href="index.html" id="bothBack">返回单约 · Single map</a>
+  </div>
+  <div class="both-panes">
+    <iframe id="otPane" src="index.html?test=ot&amp;embed=1&amp;lang=zh" title="Old Testament / 旧约"></iframe>
+    <iframe id="ntPane" src="index.html?test=nt&amp;embed=1&amp;lang=zh" title="New Testament / 新约"></iframe>
+  </div>
+<script>
+(function(){
+  var params=new URLSearchParams(location.search);
+  var lang=params.get("lang")==="en"?"en":"zh";
+  var otPane=document.getElementById("otPane"), ntPane=document.getElementById("ntPane");
+  function apply(){
+    document.documentElement.lang=lang==="zh"?"zh-CN":"en";
+    document.getElementById("bothTitle").textContent=lang==="zh"?"Bibletree · 旧约 + 新约":"Bibletree · Old + New Testament";
+    document.getElementById("bothBack").textContent=lang==="zh"?"返回单约 · Single map":"Back to single map";
+    document.getElementById("bothEN").setAttribute("aria-pressed",(lang==="en").toString());
+    document.getElementById("bothZH").setAttribute("aria-pressed",(lang==="zh").toString());
+    otPane.src="index.html?test=ot&embed=1&lang="+lang;
+    ntPane.src="index.html?test=nt&embed=1&lang="+lang;
+    try{ localStorage.setItem("bibletree:lang:v1",lang); }catch(e){}
+  }
+  document.getElementById("bothEN").onclick=function(){ if(lang!=="en"){ lang="en"; apply(); } };
+  document.getElementById("bothZH").onclick=function(){ if(lang!=="zh"){ lang="zh"; apply(); } };
+  apply();
+})();
+</script>
+</body>
+</html>

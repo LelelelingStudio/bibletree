@@ -4,6 +4,8 @@ All notable changes to this project are documented in this file.
 
 This repository is now **Bibletree**, forked from [People of the Bible](https://github.com/wazzac/people-of-the-bible) by Warren Coetzee under the MIT License. Entries dated before 2026-11-27 record the upstream project and keep their original wording, links and version numbers.
 
+**2026-11-27:** the esbuild minify step and the `dist/` output directory were removed. The repository root is now the deployed site; there is no build command.
+
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project intends to follow [Semantic Versioning](https://semver.org/)
 once tagged releases begin.

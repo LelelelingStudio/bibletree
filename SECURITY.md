@@ -19,10 +19,9 @@ The realistic security surface is small, but these are worth reporting:
   - BibleProject poster images, hotlinked from BibleProject's CDN.
 
   A compromised or substituted resource would affect the site.
-- Vulnerabilities in build-time dependencies (`esbuild`, or anything else in
-  `package.json`) that could affect the built output.
 - Anything that could let a malicious pull request inject executable content
-  into the deployed site via the dataset or build script.
+  into the deployed site via the dataset or scripts, since the repository root
+  is published as-is.
 
 This project does **not** handle authentication, payments, personal data or
 any server-side logic, so most typical web-app vulnerability classes don't
@@ -39,7 +38,8 @@ older versions are not maintained.
 
 Please **do not** open a public GitHub issue for a security concern.
 
-Instead, email **warren.coetzee@gmail.com** with:
+Instead, report it privately to the maintainers through GitHub's private
+vulnerability reporting (Security → Report a vulnerability) with:
 
 - A description of the issue and its potential impact.
 - Steps to reproduce, or a proof-of-concept if applicable.
@@ -51,13 +51,9 @@ credited once resolved.
 
 ## Dependencies
 
-The project intentionally has almost no dependencies.
+The project has no npm dependencies at all and no build step.
 
-- **Build time:** the only package is `esbuild`, a dev dependency used for the
-  minify step. Run `npm audit` against `package.json` before merging dependency
-  updates.
-- **CI:** every push and pull request to `main` runs the dataset validator and
-  the production build (`.github/workflows/ci.yml`). This catches a broken
-  dataset or build before it is deployed.
-- **Runtime:** there are no npm packages at runtime. D3.js and the fonts are
-  loaded from their CDNs, as listed under *Scope*.
+- **CI:** every push and pull request to `main` runs the dataset validator
+  (`.github/workflows/ci.yml`), which catches a broken dataset before deploy.
+- **Runtime:** D3.js and the fonts are loaded from their CDNs, as listed under
+  *Scope*; everything else is a plain file in this repository.

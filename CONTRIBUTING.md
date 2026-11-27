@@ -62,13 +62,13 @@ copyright (see [`NOTICE.md`](./NOTICE.md)), not by this project's MIT license.
 
 If you're adding a new relationship-kind category, a new UI feature, or
 anything that changes the project's architecture (see the **Non-goals**
-section of `AGENTS.md`), please open an issue to discuss first — some things
-(build step, framework choice, translation) are deliberately fixed.
+section of `AGENTS.md`), please open an issue to discuss first — the no-build,
+no-framework setup and the source-of-truth rules are deliberately fixed.
 
 ## Project structure
 
-This is a static site — no framework, no bundler. The only build step is a
-minify pass used for deployment. See the **Architecture** section of
+This is a static site — no framework, no bundler, no build step. The
+repository root is the deployed site. See the **Architecture** section of
 [`AGENTS.md`](./AGENTS.md) for the full breakdown:
 
 - `index.html` — markup only.
@@ -76,11 +76,9 @@ minify pass used for deployment. See the **Architecture** section of
 - `data-nt.js` — the New Testament data (`NT_PEOPLE`, `NT_LINKS`, etc.), plus
   the link helpers both datasets use (`lk()`, `LG`, `UNSURE_RE`).
 - `data-ot.js` — the Old Testament data (`OT_PEOPLE`, `OT_LINKS`, etc.).
-- `main.js` — all app logic (rendering, layouts, timeline, search, posters).
+- `data-zh.js` — the Chinese overlay; English stays the source of truth.
+- `main.js` — all app logic (rendering, layouts, timeline, search, posters, language).
 - `scripts/validate-data.mjs` — referential-integrity check for the dataset.
-- `scripts/build.mjs` — minifies `main.css` and the four scripts into `dist/` (this is
-  what Cloudflare Pages runs on deploy; you don't need to run it yourself
-  unless you want to sanity-check the production build).
 
 ## Adding or editing a person, relationship, event, or lifespan
 
@@ -121,21 +119,13 @@ npx serve .
 
 or just open `index.html` directly in a browser.
 
-To check the minified production build:
-
-```
-npm install
-npm run build
-npx serve dist
-```
-
 ## Submitting a pull request
 
 1. Fork the repo and create a branch for your change.
 2. Make your change, following the conventions above.
-3. Run `node scripts/validate-data.mjs` if you touched data, and confirm
-   `npm run build` still succeeds if you touched `main.css`, `main.js` or
-   `index.html`.
+3. Run `node scripts/validate-data.mjs` if you touched data, and open
+   `index.html` to confirm the UI still works if you touched `main.css`,
+   `main.js` or `index.html`.
 4. Open a PR describing **what** changed and **why**, and note the source
    for any new fact, date or reference. That is a Bible.com NIV link by
    default; otherwise a named historical source, "traditional" with the
