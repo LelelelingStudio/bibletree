@@ -11,6 +11,90 @@ const DATASETS = {
 };
 let TESTAMENT="nt", CAT, PEOPLE, LINKS, TL_EVENTS, TL_LIVES, META;
 
+/* ================= LANGUAGE (en / zh) =================
+   English stays in data-nt.js / data-ot.js. In Chinese mode a translated
+   overlay from data-zh.js is applied to a copy of the active dataset, so the
+   source data is never mutated and any field without a translation falls
+   back to its English original. */
+const LANG_KEY="bibletree:lang:v1";
+let LANG=(()=>{ try{ return localStorage.getItem(LANG_KEY)==="zh"?"zh":"en"; }catch(e){ return "en"; } })();
+const t = s => LANG==="zh" ? (ZH.ui[s]||s) : s;
+
+function localizeDs(key, ds){
+  if(LANG!=="zh") return ds;
+  const z=ZH, zp=z.people[key]||{}, cl=z.clash[key]||{};
+  const cats={};
+  for(const k in ds.CAT) cats[k]={...ds.CAT[k], label:z.cat[k]||ds.CAT[k].label};
+  const people=ds.PEOPLE.map(p=>{
+    const o=zp[p.id]||{}, merged={...p,...o};
+    const nm=z.shortNames[p.short]||z.shortNames[p.name];
+    if(nm){ if(!o.short) merged.short=nm; if(!o.name) merged.name=nm; }
+    if(p.clash) merged.clash=o.clash||cl[p.clash]||p.clash;
+    return merged;
+  });
+  const links=ds.LINKS.map(l=>({...l, type:z.types[l.type]||l.type}));
+  const events=ds.EVENTS.map((e,i)=>{
+    const zx=(z.events[key]||[])[i];
+    return typeof zx==="string" ? {...e, label:zx} : {...e, ...(zx||{})};
+  });
+  const lives=ds.LIVES.map(l=>({...l, lab:z.types[l.lab]||t(l.lab||"in office")}));
+  const meta={...ds.META, ...(z.meta[key]||{})};
+  meta.clashNames=(ds.META.clashNames||[]).map(n=>cl[n]||n);
+  if(ds.META.clashSub){
+    const cs={};
+    for(const [n,v] of Object.entries(ds.META.clashSub))
+      cs[cl[n]||n]=((z.meta[key]||{}).clashSub||{})[n]||v;
+    meta.clashSub=cs;
+  }
+  return {CAT:cats, PEOPLE:people, LINKS:links, EVENTS:events, LIVES:lives, META:meta};
+}
+
+const STATIC_I18N=[
+  [".langtoggle","Choose language","aria-label"],
+  [".testtoggle","Choose testament","aria-label"],
+  ["#viewToggle","Choose view","aria-label"],
+  ["#layoutToggle","Arrange the map (resets moved figures)","aria-label"],
+  ["#searchBox","Search people","aria-label"],
+  ["#shareBtn","Share this map","aria-label"],
+  ["#testOT","Old Testament"],["#testNT","New Testament"],
+  ["#viewNetwork","Network"],["#viewTimeline","Timeline"],
+  ["#layoutDefault","Default"],["#layoutStructured","Structured"],
+  ["#layoutDefault","Reset to the clustered layout","title"],
+  ["#layoutStructured","Reset to a left-to-right, earliest-to-latest layout","title"],
+  ["#searchBox","Find a person…","placeholder"],
+  ["#postersBtn .btn-label","Posters"],["#shareBtn .btn-label","Share"],
+  ["#filtersToggle .btn-label","Filters"],["#legend h4","Kind of tie"],
+  ["#hint","__HINT__"],["#credits","__CREDITS__"],
+  ["#posterModalClose","Close poster","aria-label"],
+  ["#posterBack","‹ All posters"],["#posterFullscreen","View full size ↗"],
+  ["#posterModal","Book poster","aria-label"],
+  ["#shareTitle","Share this map"],[".share-sub","Send Bibletree to a friend."],
+  ["#shareCopyLabel","Copy link"],["#shareUrl","Link to this map","aria-label"],
+  ["#panelClose","Close details","aria-label"],["#clashClose","Close name comparison","aria-label"]
+];
+const EN_STATIC={};
+function captureStatic(){
+  STATIC_I18N.forEach(([sel,key,attr])=>{
+    const el=document.querySelector(sel); if(!el) return;
+    EN_STATIC[key]=(attr||(key==="__HINT__"||key==="__CREDITS__"?"html":null))?
+      (attr?el.getAttribute(attr):el.innerHTML):el.textContent;
+  });
+}
+function applyStaticI18n(){
+  document.documentElement.lang = LANG==="zh"?"zh-CN":"en";
+  STATIC_I18N.forEach(([sel,key,attr])=>{
+    const el=document.querySelector(sel); if(!el) return;
+    const raw=LANG==="zh" ? (ZH.ui[key]||EN_STATIC[key]) : EN_STATIC[key];
+    if(raw==null) return;
+    if(attr) el.setAttribute(attr,raw);
+    else if(key==="__HINT__"||key==="__CREDITS__") el.innerHTML=raw;
+    else el.textContent=raw;
+  });
+  applyShare();
+}
+const refDisplay = r => LANG==="zh"
+  ? r.replace(refBookName(r)||"", b=>ZH.books[b]||b) : r;
+
 /* =========================================================================
    SETUP
    ========================================================================= */
@@ -305,7 +389,9 @@ function applyVisibility(){
   labelSel.style("display",d=>shown(d.id)?null:"none");
   linkSel.style("display",d=>shown(d.source.id)&&shown(d.target.id)?null:"none");
   const cnt=document.getElementById("groupCount");
-  if(cnt) cnt.textContent=`${nodes.filter(n=>shown(n.id)).length} of ${nodes.length} people`;
+  if(cnt) cnt.textContent=LANG==="zh"
+    ? `${nodes.length} 人中显示 ${nodes.filter(n=>shown(n.id)).length} 人`
+    : `${nodes.filter(n=>shown(n.id)).length} of ${nodes.length} people`;
   // the structured grid is built from whoever is visible, so re-flow it when that changes
   if(layoutMode==="structured" && sim && sim.force("link")){
     const sig=nodes.filter(n=>shown(n.id)).map(n=>n.id).sort().join(",");
@@ -368,7 +454,7 @@ function hideTip(){ tooltip.style("opacity",0); }
 function roleLine(d){
   const map={family:"Family & kin",twelve:"One of the Twelve",follow:"Follower of Jesus",church:"Early church",rulers:"Ruler / authority",rome:"Roman Empire",
     prim:"Creation & Flood",line:"Genealogies",patri:"Patriarchs & Matriarchs",tribe:"House of Jacob",kin:"Wider family & kin",exod:"Exodus & Wilderness",priest:"Priest / Levite",lead:"Tribal leader",judg:"Conquest & Judges",king:"King of Israel/Judah",proph:"Prophet",exile:"Exile & Return",wis:"Wisdom & Poetry",natn:"Foreign nation"};
-  return d.aliases ? d.aliases : (map[d.cat]||"");
+  return d.aliases ? d.aliases : (LANG==="zh" ? (ZH.role[d.cat]||map[d.cat]||"") : (map[d.cat]||""));
 }
 
 /* ---------- detail panel ---------- */
@@ -549,11 +635,11 @@ function selectPerson(id){
     (d.aliases?`<div class="p-alias">${d.aliases}</div>`:"")+
     (d.dates?`<div class="p-dates">${d.dates}</div>`:"")+
     `<p class="p-desc">${d.desc}</p>`+
-    (d.notconfused?`<div class="p-warn"><b>Not to be confused with</b> ${d.notconfused}</div>`:"")+
-    (rels.length?`<div class="p-section-h">Connections</div>${relHtml}`:"")+
-    (d.refs?`<div class="p-section-h">Where to read</div><div class="p-refs">${d.refs.map(r=>{
+    (d.notconfused?`<div class="p-warn"><b>${t("Not to be confused with")}</b> ${d.notconfused}</div>`:"")+
+    (rels.length?`<div class="p-section-h">${t("Connections")}</div>${relHtml}`:"")+
+    (d.refs?`<div class="p-section-h">${t("Where to read")}</div><div class="p-refs">${d.refs.map(r=>{
       const url=bibleUrl(r);
-      return url?`<a href="${url}" target="_blank" rel="noopener noreferrer">${r}</a>`:`<span>${r}</span>`;
+      return url?`<a href="${url}" target="_blank" rel="noopener noreferrer">${refDisplay(r)}</a>`:`<span>${refDisplay(r)}</span>`;
     }).join("")}</div>`:"")+
     (posterRows.length?`<div class="p-posters">${posterRows.map(row=>
       `<button class="p-poster-btn" type="button" data-poster="${row.url}">${posterLabel(row)}</button>`
@@ -575,7 +661,8 @@ function dedupePosters(rows){
 }
 function posterLabel(row){
   const cap = s => s.replace(/\b\w/g,c=>c.toUpperCase());
-  return "Poster: " + row.books.map(cap).join(" & ");
+  const names = row.books.map(b=> LANG==="zh" ? (ZH.books[b]||b) : cap(b));
+  return t("Poster: ") + names.join(LANG==="zh"?"、":" & ");
 }
 function closePanel(){ selectedId=null; panel.classList.remove("open"); focusNode(null,false); }
 function centerOn(id){
@@ -588,11 +675,11 @@ function centerOn(id){
 /* ---------- category filter chips ---------- */
 const catWrap=document.getElementById("catFilters");
 function buildFilters(){
-  catWrap.innerHTML='<span class="ctl-label">Groups</span>'+
-    '<span class="chip-set" role="group" aria-label="Select groups">'+
-    '<button type="button" class="chip mini" data-set="main" title="Only the main groups (the starting view)">Main</button>'+
-    '<button type="button" class="chip mini" data-set="all">All</button>'+
-    '<button type="button" class="chip mini" data-set="none">None</button></span>';
+  catWrap.innerHTML=`<span class="ctl-label">${t("Groups")}</span>`+
+    `<span class="chip-set" role="group" aria-label="${t("Select groups")}">`+
+    `<button type="button" class="chip mini" data-set="main" title="${t("Only the main groups (the starting view)")}">${t("Main")}</button>`+
+    `<button type="button" class="chip mini" data-set="all">${t("All")}</button>`+
+    `<button type="button" class="chip mini" data-set="none">${t("None")}</button></span>`;
   catWrap.querySelectorAll("[data-set]").forEach(b=>{
     b.onclick=()=>{
       const s=b.dataset.set;
@@ -630,12 +717,12 @@ function setCat(key,on){
 const clashWrap=document.getElementById("clashFilters");
 let lensPop=null, lensTrigger=null, lensSearch=null, lensList=null;
 function buildClashChips(){
-  clashWrap.innerHTML='<span class="ctl-label">Name lens</span>'+
+  clashWrap.innerHTML=`<span class="ctl-label">${t("Name lens")}</span>`+
     '<span class="lens-pick">'+
     '<button type="button" class="chip lens-trigger" id="lensTrigger" aria-haspopup="dialog" aria-expanded="false"></button>'+
-    '<button type="button" class="chip mini lens-clear" id="lensClear" aria-label="Clear name lens" hidden>×</button>'+
-    '<div class="lens-pop" id="lensPop" role="dialog" aria-label="Choose a shared name" hidden>'+
-      '<input type="search" class="lens-search" id="lensSearch" placeholder="Filter names…" autocomplete="off" spellcheck="false">'+
+    `<button type="button" class="chip mini lens-clear" id="lensClear" aria-label="${t("Clear name lens")}" hidden>×</button>`+
+    `<div class="lens-pop" id="lensPop" role="dialog" aria-label="${t("Choose a shared name")}" hidden>`+
+      `<input type="search" class="lens-search" id="lensSearch" placeholder="${t("Filter names…")}" autocomplete="off" spellcheck="false">`+
       '<div class="lens-list" id="lensList"></div>'+
       '<div class="lens-foot" id="lensFoot"></div>'+
     '</div></span>';
@@ -652,8 +739,9 @@ function buildClashChips(){
   lensList.querySelectorAll(".chip.clash").forEach(b=>{
     b.onclick=()=>{ toggleClash(b.dataset.name); closeLensPop(); };
   });
-  document.getElementById("lensFoot").textContent=
-    `${names.length} names shared by more than one person`;
+  document.getElementById("lensFoot").textContent=LANG==="zh"
+    ? `${names.length} 个姓名被多位人物共用`
+    : `${names.length} names shared by more than one person`;
   lensSearch.oninput=()=>{
     const q=lensSearch.value.trim().toLowerCase();
     lensList.querySelectorAll(".chip.clash").forEach(b=>{
@@ -682,7 +770,7 @@ function updateLensTrigger(){
   const n=(META.clashNames||[]).length;
   lensTrigger.innerHTML = clashActive
     ? `“${clashActive}”<span class="lens-caret">▾</span>`
-    : `Choose a name <span class="lens-n">${n}</span><span class="lens-caret">▾</span>`;
+    : `${t("Choose a name")} <span class="lens-n">${n}</span><span class="lens-caret">▾</span>`;
   lensTrigger.setAttribute("aria-pressed", clashActive ? "true":"false");
   lensTrigger.classList.toggle("clash", !!clashActive);
   document.getElementById("lensClear").hidden = !clashActive;
@@ -720,7 +808,8 @@ function toggleClash(nm){
         .attr("dur","1.4s").attr("repeatCount","indefinite");
   }
   // comparison cards
-  document.getElementById("clashTitle").textContent=`Everyone called “${nm}”`;
+  document.getElementById("clashTitle").textContent=LANG==="zh"
+    ? `所有名为“${nm}”的人` : `Everyone called “${nm}”`;
   document.getElementById("clashSub").textContent=(META.clashSub&&META.clashSub[nm])||"";
   const grid=document.getElementById("clashGrid");
   grid.innerHTML=members.map(m=>
@@ -764,10 +853,10 @@ posterModal.addEventListener("click",e=>{ if(e.target===posterModal) closePoster
 
 function openPosterGallery(){
   const overview = TESTAMENT==="ot" ? POSTER_OT_OVERVIEW : POSTER_NT_OVERVIEW;
-  const overviewLabel = TESTAMENT==="ot" ? "Old Testament Overview" : "New Testament Overview";
+  const overviewLabel = t(TESTAMENT==="ot" ? "Old Testament Overview" : "New Testament Overview");
   const rows = POSTERS.filter(p=>p.testament===TESTAMENT);
   document.getElementById("posterGalleryTitle").textContent =
-    (TESTAMENT==="ot"?"Old Testament":"New Testament")+" book posters";
+    t(TESTAMENT==="ot"?"Old Testament":"New Testament")+(LANG==="zh"?"":" ")+t("book posters");
   const grid=document.getElementById("posterGrid");
   grid.innerHTML =
     `<button class="poster-tile" type="button" data-poster="${overview}">${overviewLabel}</button>`+
@@ -798,11 +887,13 @@ function closePosterModal(){
    canonical address, not wherever the page happens to be served from. */
 const shareModal=document.getElementById("shareModal");
 const SHARE_URL=(document.querySelector('link[rel="canonical"]')||{}).href||location.href;
-const SHARE_TEXT="Bibletree: an interactive map of who's who in Scripture, from Genesis to Revelation";
 const enc=encodeURIComponent;
-document.getElementById("shareX").href=`https://x.com/intent/post?text=${enc(SHARE_TEXT)}&url=${enc(SHARE_URL)}`;
-document.getElementById("shareFacebook").href=`https://www.facebook.com/sharer/sharer.php?u=${enc(SHARE_URL)}`;
-document.getElementById("shareLinkedIn").href=`https://www.linkedin.com/sharing/share-offsite/?url=${enc(SHARE_URL)}`;
+function applyShare(){
+  const SHARE_TEXT=t("Bibletree: an interactive map of who's who in Scripture, from Genesis to Revelation");
+  document.getElementById("shareX").href=`https://x.com/intent/post?text=${enc(SHARE_TEXT)}&url=${enc(SHARE_URL)}`;
+  document.getElementById("shareFacebook").href=`https://www.facebook.com/sharer/sharer.php?u=${enc(SHARE_URL)}`;
+  document.getElementById("shareLinkedIn").href=`https://www.linkedin.com/sharing/share-offsite/?url=${enc(SHARE_URL)}`;
+}
 const shareUrlBox=document.getElementById("shareUrl");
 shareUrlBox.value=SHARE_URL;
 shareUrlBox.onfocus=()=>shareUrlBox.select();
@@ -812,9 +903,9 @@ shareCopy.onclick=async()=>{
   // the clipboard API can sit waiting on a permission prompt, so give it a second, then fall back
   try{ ok=await Promise.race([navigator.clipboard.writeText(SHARE_URL).then(()=>true), new Promise(r=>setTimeout(()=>r(false),1000))]); }catch(_){ }
   if(!ok){ shareUrlBox.focus(); shareUrlBox.select(); try{ ok=document.execCommand("copy"); }catch(_){ } }
-  shareCopyLabel.textContent=ok?"Link copied":"Press Ctrl+C to copy";
+  shareCopyLabel.textContent=ok?t("Link copied"):t("Press Ctrl+C to copy");
   shareCopy.classList.toggle("copied",ok);
-  setTimeout(()=>{ shareCopyLabel.textContent="Copy link"; shareCopy.classList.remove("copied"); },2200);
+  setTimeout(()=>{ shareCopyLabel.textContent=t("Copy link"); shareCopy.classList.remove("copied"); },2200);
 };
 const shareBtn=document.getElementById("shareBtn");
 shareBtn.onclick=()=>{ shareModal.classList.add("show"); document.getElementById("shareX").focus(); };
@@ -921,7 +1012,7 @@ function buildTimeline(){
       .attr("stroke","var(--muted-2)").attr("stroke-opacity",.7).attr("stroke-dasharray","1 5");
     tlSvg.append("text").attr("x",xb).attr("y",axisY-22).attr("text-anchor","middle")
       .style("font-family","var(--mono)").style("font-size","9px").style("fill","var(--muted-2)")
-      .text("◂ scale changes ▸");
+      .text(LANG==="zh"?"◂ 比例尺变化 ▸":"◂ scale changes ▸");
   });
 
   // events (vertical gold lines with labels in lanes)
@@ -963,7 +1054,7 @@ function buildTimeline(){
     const span=`${fmtYear(l.s)}–${fmtYear(l.e)}`;
     bar.on("click",()=>{ setView("network"); selectPerson(l.id); centerOn(l.id); })
        .append("title").text((l.tenure? `${l.p.short} — ${l.lab||"in office"} ${span}` : `${l.p.short} — ${span}`)
-         +(l.est?" (estimate)":l.tenure?"":" (est.)")+(l.note?` · ${l.note}`:""));
+         +(l.est?(LANG==="zh"?"（估计）":" (estimate)"):l.tenure?"":(LANG==="zh"?"（估）":" (est.)"))+(l.note?` · ${l.note}`:""));
     if(l.tenure){
       tlSvg.append("text").attr("x",Math.max(x2,x1+3)+6).attr("y",y+6).style("font-family","var(--mono)").style("font-size","9px").style("fill","var(--muted-2)").text(l.lab||"in office");
     }
@@ -971,16 +1062,22 @@ function buildTimeline(){
 
   tlBuilt=true;
 }
-function fmtYear(y){ return y<0 ? (-y)+" BC" : (y===0?"AD 1":"AD "+y); }
+function fmtYear(y){
+  if(LANG==="zh") return y<0 ? `公元前 ${-y} 年` : (y===0?"公元 1 年":`公元 ${y} 年`);
+  return y<0 ? (-y)+" BC" : (y===0?"AD 1":"AD "+y);
+}
 function wrapText(sel,text,width){
-  const words=text.split(/\s+/); let line=[],lineNo=0;
+  // Chinese has no word spaces, so measure character by character.
+  const words=/\s/.test(text) ? text.split(/\s+/) : Array.from(text);
+  const joiner=/\s/.test(text) ? " " : "";
+  let line=[],lineNo=0;
   const el=sel; el.text(null);
   const x=+el.attr("x"), y=+el.attr("y");
   let tspan=el.append("tspan").attr("x",x).attr("y",y);
   words.forEach(w=>{
-    line.push(w); tspan.text(line.join(" "));
+    line.push(w); tspan.text(line.join(joiner));
     if(tspan.node().getComputedTextLength()>width && line.length>1){
-      line.pop(); tspan.text(line.join(" ")); line=[w];
+      line.pop(); tspan.text(line.join(joiner)); line=[w];
       tspan=el.append("tspan").attr("x",x).attr("y",y+(++lineNo)*13).text(w);
     }
   });
@@ -1032,12 +1129,12 @@ function applyMeta(){
   document.getElementById("appTitle").textContent=META.title||"";
   document.getElementById("appSubtitle").textContent=META.subtitle||"";
   document.getElementById("graph").setAttribute("aria-label",META.graphLabel||"");
-  document.getElementById("legend").innerHTML='<h4>Kind of tie</h4>'+
+  document.getElementById("legend").innerHTML=`<h4>${t("Kind of tie")}</h4>`+
     (META.legend||[]).map(([v,l,s])=>`<div class="row"><span class="swatch${s?" "+s:""}" style="--c:var(${v})"></span>${l}</div>`).join("");
 }
 function loadTestament(key){
   TESTAMENT=key;
-  const ds=DATASETS[key];
+  const ds=localizeDs(key, DATASETS[key]);
   CAT=ds.CAT; PEOPLE=ds.PEOPLE; LINKS=ds.LINKS; TL_EVENTS=ds.EVENTS; TL_LIVES=ds.LIVES; META=ds.META;
   PIN_KEY="bibletree:"+key+":pins:v1";
   LAYOUT_KEY="bibletree:"+key+":layout:v1";
@@ -1058,5 +1155,22 @@ function loadTestament(key){
 document.getElementById("testOT").onclick=()=>{ if(TESTAMENT!=="ot") loadTestament("ot"); };
 document.getElementById("testNT").onclick=()=>{ if(TESTAMENT!=="nt") loadTestament("nt"); };
 
+/* ---------- language switching ---------- */
+function setLang(l){
+  if(l!=="en" && l!=="zh" || l===LANG) return;
+  LANG=l;
+  try{ localStorage.setItem(LANG_KEY,l); }catch(e){/* session only */}
+  applyStaticI18n();
+  document.getElementById("langEN").setAttribute("aria-pressed",(l==="en").toString());
+  document.getElementById("langZH").setAttribute("aria-pressed",(l==="zh").toString());
+  loadTestament(TESTAMENT);
+}
+document.getElementById("langEN").onclick=()=>setLang("en");
+document.getElementById("langZH").onclick=()=>setLang("zh");
+
 // ---- initial load ----
+captureStatic();
+document.getElementById("langEN").setAttribute("aria-pressed",(LANG==="en").toString());
+document.getElementById("langZH").setAttribute("aria-pressed",(LANG==="zh").toString());
+applyStaticI18n();
 loadTestament("nt");

@@ -61,11 +61,15 @@
       <p class="subtitle" id="appSubtitle">Jesus at the centre: his family, the Twelve, those he met and healed, the church of Acts and Paul's letters, and the angels of the Gospels, Acts and Revelation — and who is who among the many Johns, Jameses, Marys, Simons and Herods.</p>
     </div>
     <div class="toggles">
+      <div class="viewtoggle langtoggle" role="group" aria-label="Choose language">
+        <button id="langEN" aria-pressed="true" title="English">EN</button>
+        <button id="langZH" aria-pressed="false" title="中文">中文</button>
+      </div>
       <div class="viewtoggle testtoggle" role="group" aria-label="Choose testament">
         <button id="testOT" aria-pressed="false">Old Testament</button>
         <button id="testNT" aria-pressed="true">New Testament</button>
       </div>
-      <div class="viewtoggle" role="group" aria-label="Choose view">
+      <div class="viewtoggle" id="viewToggle" role="group" aria-label="Choose view">
         <button id="viewNetwork" aria-pressed="true">Network</button>
         <button id="viewTimeline" aria-pressed="false">Timeline</button>
       </div>
@@ -86,7 +90,7 @@
     <div class="ctl-group">
       <button type="button" class="posters-btn" id="postersBtn" aria-haspopup="dialog">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 15l4-4 4 4 5-6 5 6"/></svg>
-        Posters
+        <span class="btn-label">Posters</span>
       </button>
       <button type="button" class="posters-btn share-btn" id="shareBtn" aria-haspopup="dialog" aria-label="Share this map">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
@@ -95,7 +99,7 @@
     </div>
     <button type="button" class="filters-toggle" id="filtersToggle" aria-expanded="false" aria-controls="filterDrawer">
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M8 12h8M11 18h2"/></svg>
-      Filters
+      <span class="btn-label">Filters</span>
     </button>
     <div class="filter-drawer" id="filterDrawer">
       <div class="divider" aria-hidden="true"></div>
@@ -198,6 +202,7 @@
 
 <script defer src="data-nt.js"></script>
 <script defer src="data-ot.js"></script>
+<script defer src="data-zh.js"></script>
 <script defer src="main.js"></script>
 </body>
 </html>

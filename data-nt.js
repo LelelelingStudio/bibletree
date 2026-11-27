@@ -7,7 +7,7 @@
    text is labelled where it appears: tradition ("traditional"), extra-biblical
    history ("historical record"), and estimated dates (* / "estimate").
 
-   Load order (index.html): data-nt.js, then data-ot.js, then main.js.
+   Load order (index.html): data-nt.js, data-ot.js, data-zh.js, then main.js.
    This file also defines the link vocabulary both datasets use — LG (kinds
    of tie), UNSURE_RE (the "possible / disputed / traditional" marker) and
    lk() — so it must load before data-ot.js.

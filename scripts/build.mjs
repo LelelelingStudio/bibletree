@@ -1,5 +1,5 @@
-// Production build: minifies main.css and the three scripts (data-nt.js,
-// data-ot.js, main.js) and emits a dist/ folder
+// Production build: minifies main.css and the four scripts (data-nt.js,
+// data-ot.js, data-zh.js, main.js) and emits a dist/ folder
 // ready to serve statically. Run via `npm run build`.
 import { build } from "esbuild";
 import { mkdirSync, rmSync, readFileSync, writeFileSync, cpSync, existsSync } from "node:fs";
@@ -11,7 +11,7 @@ rmSync(dist, { recursive: true, force: true });
 mkdirSync(dist, { recursive: true });
 
 // each script is minified on its own (no bundling); index.html loads them in order
-const SCRIPTS = ["data-nt", "data-ot", "main"];
+const SCRIPTS = ["data-nt", "data-ot", "data-zh", "main"];
 for (const name of SCRIPTS) {
   await build({
     entryPoints: [`${root}/${name}.js`],
@@ -41,8 +41,9 @@ for (const name of SCRIPTS) {
 writeFileSync(`${dist}/index.html`, html, "utf8");
 
 // static files copied as-is (robots.txt, sitemap.xml and 404.html are for search
-// engines; og-image.png is the preview picture when the link is shared)
-for (const file of ["favicon.svg", "apple-touch-icon.png", "og-image.png", "404.html", "robots.txt", "sitemap.xml"]) {
+// engines; og-image.png is the preview picture when the link is shared;
+// CNAME keeps the custom domain on GitHub Pages)
+for (const file of ["favicon.svg", "apple-touch-icon.png", "og-image.png", "404.html", "robots.txt", "sitemap.xml", "CNAME"]) {
   if (existsSync(`${root}/${file}`)) cpSync(`${root}/${file}`, `${dist}/${file}`);
 }
 

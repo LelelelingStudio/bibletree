@@ -78,7 +78,7 @@ minify pass used for deployment. See the **Architecture** section of
 - `data-ot.js` — the Old Testament data (`OT_PEOPLE`, `OT_LINKS`, etc.).
 - `main.js` — all app logic (rendering, layouts, timeline, search, posters).
 - `scripts/validate-data.mjs` — referential-integrity check for the dataset.
-- `scripts/build.mjs` — minifies `main.css` and the three scripts into `dist/` (this is
+- `scripts/build.mjs` — minifies `main.css` and the four scripts into `dist/` (this is
   what Cloudflare Pages runs on deploy; you don't need to run it yourself
   unless you want to sanity-check the production build).
 

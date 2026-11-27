@@ -11,6 +11,15 @@ Repo: https://github.com/LelelelingStudio/bibletree
 
 This project is based on [People of the Bible](https://github.com/wazzac/people-of-the-bible) by Warren Coetzee, under the MIT License. The original copyright notice stays in `LICENSE`; the instructions below describe how this fork is maintained.
 
+## Bilingual (English / 中文)
+
+Both languages are shown at once as a switch, not two sites. English is the source of truth: `data-nt.js` and `data-ot.js` are never translated in place. `data-zh.js` is a Chinese overlay and `main.js` applies it to a **copy** of the active dataset at `loadTestament()` time (`localizeDs()`); anything absent from the overlay falls back to the English original, so adding one translated field can never remove information. The language choice lives in `localStorage` as `bibletree:lang:v1`.
+
+- UI strings go in `ZH.ui` (the English text is the key), `ZH.cat`, `ZH.meta`, `ZH.events`, `ZH.types`, `ZH.books`, `ZH.role` and `ZH.clash`.
+- Person translations go in `ZH.people.{nt|ot}[id]` (`name`, `short`, `aliases`, `dates`, `desc`, `notconfused`, `clash`, `clashtag`). A broad `ZH.shortNames` map fills in names by English `short` when there is no full entry.
+- Never invent a Chinese name or fact. Chinese Scripture quotations must be the exact 和合本 (CUV) wording from the public-domain CUV data used by the sibling `lelele-read` / `holybible` projects, and must be marked as CUV rather than presented as a translation of the NIV wording. If a Chinese wording is not verified, leave that field in English.
+- `scripts/build.mjs` minifies `data-zh.js` alongside the other three scripts; `scripts/validate-data.mjs` loads it to catch syntax errors.
+
 ## Source of truth
 
 **The Bible, in the NIV on bible.com, is the source of truth. Nothing is made up.** Every person, relationship, description and quotation must come from the NIV text. Where the text is silent or ambiguous, say so in the entry — never fill the gap with a guess. Anything that does not come directly from the text is allowed only if it falls into one of the labelled categories below, and it must be marked where it appears **with the reason for it**.
@@ -66,7 +75,7 @@ Poster images require their **own** per-display attribution beyond that footer l
 ## Architecture
 
 No framework, no runtime dependencies — just plain files, plus a minify-only build step for deployment:
-- `index.html` — markup only: header (testament, Network/Timeline and Default/Structured layout toggles), controls bar, SVG stage, detail panel, timeline SVG, poster modal, share modal (X, Facebook, LinkedIn and Copy link; always shares the canonical URL). Links `main.css` and loads three plain `<script defer>` tags **in this order**: `data-nt.js`, `data-ot.js`, `main.js`, after D3, which is also deferred. They share top-level `const`s through the normal global scope — no modules, no bundler. D3.js (cdnjs) and three Google Fonts (Cinzel, EB Garamond, JetBrains Mono) are pulled from CDN via `<script>`/`<link>` tags.
+- `index.html` — markup only: header (language, testament, Network/Timeline and Default/Structured layout toggles), controls bar, SVG stage, detail panel, timeline SVG, poster modal, share modal (X, Facebook, LinkedIn and Copy link; always shares the canonical URL). Links `main.css` and loads four plain `<script defer>` tags **in this order**: `data-nt.js`, `data-ot.js`, `data-zh.js`, `main.js`, after D3, which is also deferred. They share top-level `const`s through the normal global scope — no modules, no bundler. D3.js (cdnjs) and three Google Fonts (Cinzel, EB Garamond, JetBrains Mono) are pulled from CDN via `<script>`/`<link>` tags.
 - `main.css` — all CSS, using custom properties in `:root` for the color palette: one CSS var per group (e.g. `--fam`, `--twelve`, `--patri`), plus a separate `--tie-*` palette for the kinds of tie (link colors are deliberately distinct from group colors).
 - `data-nt.js` — the New Testament data, plus the link vocabulary both testaments use: `LG` (tie kinds → `--tie-*` colors), `UNSURE_RE` (the possible/disputed/traditional marker) and the `lk()` helper. That is why it must load before `data-ot.js`.
 - `data-ot.js` — the Old Testament data (same shape, `OT_` prefix).
@@ -96,7 +105,7 @@ And in `main.js`:
 
 The dataset **is** JavaScript source in `data-nt.js` and `data-ot.js` — edit those files directly. Don't invent a JSON/YAML layer, and don't split the data further, without discussing it with the maintainer first, since either would be a real architecture change.
 
-`npm run build` (see `scripts/build.mjs`) uses esbuild to minify `main.css` and each of the three scripts on its own, and emits a `dist/` folder with a rewritten `index.html` pointing at `main.min.css`, `data-nt.min.js`, `data-ot.min.js` and `main.min.js`. This is a minifier only — no bundling, no transpilation, no framework. Minifying saves little here (the files are mostly prose); Cloudflare's compression does the real work. For local development, just open `index.html` directly; it loads the unminified files and needs no build step.
+`npm run build` (see `scripts/build.mjs`) uses esbuild to minify `main.css` and each of the four scripts on its own, and emits a `dist/` folder with a rewritten `index.html` pointing at `main.min.css`, `data-nt.min.js`, `data-ot.min.js`, `data-zh.min.js` and `main.min.js`. This is a minifier only — no bundling, no transpilation, no framework. Minifying saves little here (the files are mostly prose); Cloudflare's compression does the real work. For local development, just open `index.html` directly; it loads the unminified files and needs no build step.
 
 ## Data schema
 

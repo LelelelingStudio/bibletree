@@ -17,7 +17,7 @@ import vm from "node:vm";
 import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const DATA_FILES = ["data-nt.js", "data-ot.js"]; // load order matters: data-ot.js uses lk() from data-nt.js
+const DATA_FILES = ["data-nt.js", "data-ot.js", "data-zh.js"]; // load order matches index.html; data-ot.js uses lk() from data-nt.js
 
 // vm contexts only expose top-level var/function declarations as properties
 // of the sandbox object -- const/let bindings stay purely lexical and would

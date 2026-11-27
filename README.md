@@ -11,6 +11,10 @@
 
 # Bibletree — a relationship map
 
+English and 中文 — use the **EN / 中文** switch in the header. English is the
+source of truth; Chinese is an added layer, and any field without a translation
+falls back to English rather than disappearing.
+
 A single-page, interactive map of the people of the Bible and how they connect to
 one another: family, disciples, rivals, rulers, prophets and the early church.
 Pick Old Testament or New Testament, then explore the network. Click anyone for
@@ -66,10 +70,26 @@ Spirit of God are at the centre of the map.
   choose one.
 
 It's a static site: plain HTML, CSS and JavaScript (`index.html`, `main.css`,
-the data files `data-nt.js` and `data-ot.js`, and `main.js` for the app
-itself), with D3.js loaded from a CDN. There is no framework. The only build
+the data files `data-nt.js`, `data-ot.js` and `data-zh.js`, and `main.js` for the
+app itself), with D3.js loaded from a CDN. There is no framework. The only build
 step is a minify pass (esbuild) used for deployment; you don't need to install
 anything to view or edit the site locally.
+
+## Languages
+
+The app opens in English and can be switched to Chinese at any time with the
+**EN / 中文** buttons in the header; the choice is saved in `localStorage`
+(`bibletree:lang:v1`). Nothing is removed in Chinese mode: `data-nt.js` and
+`data-ot.js` stay the English source of truth, and `data-zh.js` overlays
+translations onto a copy of the active dataset. Fields without a translation
+simply keep their English text, so translation can be added gradually without
+breaking the map.
+
+Chinese Scripture quotations are from the **和合本 (Chinese Union Version,
+CUV)**, a public-domain Chinese translation, sourced from the Bible text used
+by the sibling `lelele-read` / `holybible` projects. Where a description quotes
+Scripture, the Chinese wording is CUV and is labelled as such; it is not a
+translation of the NIV wording. See [`NOTICE.md`](./NOTICE.md).
 
 ## Sources
 
@@ -133,7 +153,7 @@ not marked as one of the above, please open an issue. It will be corrected.
 
 You don't need to install or build anything to view or edit the site. Just
 open `index.html` in a browser; it loads `main.css`, `data-nt.js`,
-`data-ot.js` and `main.js` as plain siblings. You can also serve the folder
+`data-ot.js`, `data-zh.js` and `main.js` as plain siblings. You can also serve the folder
 with any static file server, e.g.:
 
 ```
@@ -168,7 +188,8 @@ references the minified files as siblings. For example: `npx serve dist`.
 ## Deployment
 
 Hosted on Cloudflare Pages, deploying automatically on push to the connected
-branch.
+branch. `CNAME` pins the custom domain `bibletree.leleleling.site` and is copied
+into `dist/` by the build script.
 
 **Cloudflare Pages build settings:**
 - Framework preset: `None`

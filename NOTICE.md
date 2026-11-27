@@ -27,6 +27,15 @@ permission. All rights reserved worldwide.
 
 The NIV text is not licensed under the MIT License.
 
+## Chinese Union Version (和合本, CUV)
+
+The Chinese language layer quotes Scripture from the 和合本 (Chinese Union
+Version), a public-domain Chinese translation. The text used is the CUV data
+kept in the sibling `lelele-read` and `holybible` projects on this machine.
+Chinese quotations are CUV wording, not a translation of the NIV wording, and
+are marked as such in the data layer (`data-zh.js`). The CUV is not covered by
+the MIT License.
+
 ## BibleProject posters
 
 Book-overview poster images are © [BibleProject](https://bibleproject.com).
