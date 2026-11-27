@@ -39,7 +39,7 @@ function localizeDs(key, ds){
     if(p.clash) merged.clash=o.clash||cl[p.clash]||p.clash;
     return merged;
   });
-  const links=ds.LINKS.map(l=>({...l, type:z.types[l.type]||l.type}));
+  const links=ds.LINKS.map(l=>({...l})); // keep English type for correct direction inversion
   const events=ds.EVENTS.map((e,i)=>{
     const zx=(z.events[key]||[])[i];
     return typeof zx==="string" ? {...e, label:zx} : {...e, ...(zx||{})};
@@ -649,7 +649,7 @@ function selectPerson(id){
   const relHtml = rels.map(r=>{
     const o=byId[r.other];
     return `<div class="rel" data-goto="${o.id}">`+
-      `<span class="rel-type">${r.type}</span>`+
+      `<span class="rel-type">${LANG==="zh" ? (ZH.types[r.type]||r.type) : r.type}</span>`+
       `<span><span class="rel-name">${o.short}</span>`+
       (r.note?` <span class="rel-note">— ${r.note}</span>`:"")+`</span></div>`;
   }).join("");
