@@ -33,6 +33,7 @@ function localizeDs(key, ds){
   for(const k in ds.CAT) cats[k]={...ds.CAT[k], label:z.cat[k]||ds.CAT[k].label};
   const people=ds.PEOPLE.map(p=>{
     const o=zp[p.id]||{}, merged={...p,...o};
+    if(!o.desc && ZH_DESC[p.id]) merged.desc=ZH_DESC[p.id];
     const nm=z.shortNames[p.short]||z.shortNames[p.name];
     if(nm){ if(!o.short) merged.short=nm; if(!o.name) merged.name=nm; }
     if(p.clash) merged.clash=o.clash||cl[p.clash]||p.clash;
@@ -504,7 +505,23 @@ function invert(t){
   return m[t]||t;
 }
 
-/* ---------- bible.com (YouVersion) linking ---------- */
+/* ---------- lelele-read deep links (and book codes for posters) ---------- */
+// Canonical 1–66 order, matching lelele-read's `?book=` parameter.
+const BOOK_ORDER = {
+  "genesis":1,"exodus":2,"leviticus":3,"numbers":4,"deuteronomy":5,"joshua":6,
+  "judges":7,"ruth":8,"1 samuel":9,"2 samuel":10,"1 kings":11,"2 kings":12,
+  "1 chronicles":13,"2 chronicles":14,"ezra":15,"nehemiah":16,"esther":17,
+  "job":18,"psalm":19,"psalms":19,"proverbs":20,"ecclesiastes":21,
+  "song of solomon":22,"song of songs":22,"isaiah":23,"jeremiah":24,
+  "lamentations":25,"ezekiel":26,"daniel":27,"hosea":28,"joel":29,"amos":30,
+  "obadiah":31,"jonah":32,"micah":33,"nahum":34,"habakkuk":35,"zephaniah":36,
+  "haggai":37,"zechariah":38,"malachi":39,"matthew":40,"mark":41,"luke":42,
+  "john":43,"acts":44,"romans":45,"1 corinthians":46,"2 corinthians":47,
+  "galatians":48,"ephesians":49,"philippians":50,"colossians":51,
+  "1 thessalonians":52,"2 thessalonians":53,"1 timothy":54,"2 timothy":55,
+  "titus":56,"philemon":57,"hebrews":58,"james":59,"1 peter":60,"2 peter":61,
+  "1 john":62,"2 john":63,"3 john":64,"jude":65,"revelation":66
+};
 const BOOK_CODES = {
   "genesis":"GEN","exodus":"EXO","leviticus":"LEV","numbers":"NUM","deuteronomy":"DEU",
   "joshua":"JOS","judges":"JDG","ruth":"RUT","1 samuel":"1SA","2 samuel":"2SA",
@@ -521,19 +538,22 @@ const BOOK_CODES = {
   "james":"JAS","1 peter":"1PE","2 peter":"2PE","1 john":"1JN","2 john":"2JN","3 john":"3JN",
   "jude":"JUD","revelation":"REV"
 };
-const ONE_CHAPTER_BOOKS = new Set(["obadiah","philemon","2 john","3 john","jude"]);
 function refBookName(ref){
   const m = ref.match(/^((?:[1-3]\s)?[A-Za-z][A-Za-z ]*?)\s+(\d+)(?::(\d+))?/);
   return m ? m[1].trim().toLowerCase() : null;
 }
 function bibleUrl(ref){
   const book = refBookName(ref);
-  const code = book && BOOK_CODES[book];
-  if(!code) return null;
-  if(ONE_CHAPTER_BOOKS.has(book)) return `https://www.bible.com/bible/111/${code}.1.NIV`;
+  const order = book && BOOK_ORDER[book];
+  if(!order) return null;
   const m = ref.match(/^((?:[1-3]\s)?[A-Za-z][A-Za-z ]*?)\s+(\d+)(?::(\d+))?/);
-  const chapter = m[2], verse = m[3];
-  return `https://www.bible.com/bible/111/${code}.${chapter}${verse?"."+verse:""}.NIV`;
+  const chapter = Math.max(1, parseInt((m&&m[2])||"1",10)||1);
+  const verse = Math.max(1, parseInt((m&&m[3])||"1",10)||1);
+  // lelele-read ties the translation to the interface language:
+  // v=cn / lang=zh for the Chinese Union Version, v=web / lang=en for WEB.
+  const v = LANG==="zh" ? "cn" : "web";
+  const lang = LANG==="zh" ? "zh" : "en";
+  return `https://read.leleleling.site/bible.html?book=${order}&chapter=${chapter}&verse=${verse}&v=${v}&lang=${lang}`;
 }
 
 /* ---------- BibleProject book-overview posters ----------

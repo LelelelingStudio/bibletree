@@ -85,7 +85,7 @@ No framework, no runtime dependencies and no build step — the repository root 
 - `main.css` — all CSS, using custom properties in `:root` for the color palette: one CSS var per group (e.g. `--fam`, `--twelve`, `--patri`), plus a separate `--tie-*` palette for the kinds of tie (link colors are deliberately distinct from group colors).
 - `data-nt.js` — the New Testament data, plus the link vocabulary both testaments use: `LG` (tie kinds → `--tie-*` colors), `UNSURE_RE` (the possible/disputed/traditional marker) and the `lk()` helper. That is why it must load before `data-ot.js`.
 - `data-ot.js` — the Old Testament data (same shape, `OT_` prefix).
-- `main.js` — the `DATASETS` registry and all logic (rendering, layouts, timeline, search, posters). No people data.
+- `main.js` — the `DATASETS` registry and all logic (rendering, layouts, timeline, search, posters). No people data. `bibleUrl()` builds lelele-read deep links (`?book=&chapter=&verse=&v=cn|web&lang=zh|en`), with the translation following the chosen interface language.
 
 The data in each `data-*.js` file, in this order:
    - `NT_CAT` / `OT_CAT` — category definitions (`label`, `color` referencing a CSS var, optional `ring`). `ring:"angel"` / `ring:"devil"` draws an extra dashed outer ring styled by `.angel-ring` / `.devil-ring` in `main.css`.
