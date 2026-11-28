@@ -28,18 +28,21 @@ const t = s => LANG==="zh" ? (ZH.ui[s]||s) : s;
 
 function localizeDs(key, ds){
   if(LANG!=="zh") return ds;
-  const z=ZH, zp=z.people[key]||{}, cl=z.clash[key]||{};
+  const z=ZH, zp=z.people[key]||{}, cl=z.clash[key]||{}, nc=ZH_NOTCONFUSED||{}, al=ZH_ALIASES||{}, dt=ZH_DATES||{};
   const cats={};
   for(const k in ds.CAT) cats[k]={...ds.CAT[k], label:z.cat[k]||ds.CAT[k].label};
   const people=ds.PEOPLE.map(p=>{
     const o=zp[p.id]||{}, merged={...p,...o};
     if(!o.desc && ZH_DESC[p.id]) merged.desc=ZH_DESC[p.id];
+    if(!o.notconfused && nc[key+"|"+p.id]) merged.notconfused=nc[key+"|"+p.id];
+    if(!o.aliases && al[key+"|"+p.id]) merged.aliases=al[key+"|"+p.id];
+    if(!o.dates && p.dates && dt[p.dates]) merged.dates=dt[p.dates];
     const nm=z.shortNames[p.short]||z.shortNames[p.name];
     if(nm){ if(!o.short) merged.short=nm; if(!o.name) merged.name=nm; }
     if(p.clash) merged.clash=o.clash||cl[p.clash]||p.clash;
     return merged;
   });
-  const links=ds.LINKS.map(l=>({...l})); // keep English type for correct direction inversion
+  const links=ds.LINKS.map(l=>({...l, note:zhNote(l.note)})); // keep English type for correct direction inversion
   const events=ds.EVENTS.map((e,i)=>{
     const zx=(z.events[key]||[])[i];
     return typeof zx==="string" ? {...e, label:zx} : {...e, ...(zx||{})};
@@ -99,8 +102,43 @@ function applyStaticI18n(){
   });
   applyShare();
 }
+const BOOK_RE = new RegExp("\\b(" +
+  Object.keys(ZH.books).sort((a,b)=>b.length-a.length)
+    .map(b=>b.replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/ /g,"\\s+")).join("|") +
+  ")\\b","gi");
 const refDisplay = r => LANG==="zh"
-  ? r.replace(refBookName(r)||"", b=>ZH.books[b]||b) : r;
+  ? r.replace(BOOK_RE, m=>ZH.books[m.toLowerCase().replace(/\s+/g," ")]||m) : r;
+
+// Translate the English relationship notes shown in the detail panel. Most
+// notes are Scripture references, so swap every recognised book name for its
+// Chinese equivalent; a small phrase table covers the recurring English words.
+const NOTE_PHRASES = [
+  [/traditional,? not in Scripture/gi, "传统说法，不是圣经记载"],
+  [/traditional \(Protoevangelium of James\), not in Scripture/gi, "传统说法（《雅各福音》），不是圣经记载"],
+  [/traditional identification; the text does not make it/gi, "传统的认定；经文没有明说"],
+  [/historical record \(Josephus\); not stated in the Gospels/gi, "历史记载（约瑟夫斯）；福音书没有明说"],
+  [/historical record \(Josephus\); not stated in Acts/gi, "历史记载（约瑟夫斯）；使徒行传没有明说"],
+  [/historical record; Acts does not state their relation/gi, "历史记载；使徒行传没有说明他们的关系"],
+  [/historical record/gi, "历史记载"],
+  [/not stated in the Gospels/gi, "福音书没有明说"],
+  [/not stated in Acts/gi, "使徒行传没有明说"],
+  [/possibly; the text does not say/gi, "可能；经文没有明说"],
+  [/possibly; the Gospels do not say/gi, "可能；福音书没有明说"],
+  [/possibly/gi, "可能"],
+  [/NIV footnote/gi, "NIV 脚注"],
+  [/footnote/gi, "脚注"],
+  [/the text does not say/gi, "经文没有明说"],
+  [/the text does not make it/gi, "经文没有明说"],
+  [/the text never identifies/gi, "经文从未指明"],
+];
+function zhNote(note){
+  if(!note || LANG!=="zh") return note;
+  if(ZH_NOTES[note]) return ZH_NOTES[note];
+  let out = note;
+  for(const [re,zh] of NOTE_PHRASES) out=out.replace(re,zh);
+  out=out.replace(BOOK_RE, m=>ZH.books[m.toLowerCase().replace(/\s+/g," ")]||m);
+  return out;
+}
 
 /* =========================================================================
    SETUP
