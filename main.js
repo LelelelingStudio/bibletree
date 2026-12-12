@@ -591,7 +591,13 @@ function bibleUrl(ref){
   // v=cn / lang=zh for the Chinese Union Version, v=web / lang=en for WEB.
   const v = LANG==="zh" ? "cn" : "web";
   const lang = LANG==="zh" ? "zh" : "en";
-  return `https://read.leleleling.site/bible.html?book=${order}&chapter=${chapter}&verse=${verse}&v=${v}&lang=${lang}`;
+  // Each reference link opens ONE page showing only that passage, the way
+  // BibleGateway does: &passage=…&only=1. Ranges (1:1–2:3) and cross-chapter
+  // ranges (Hebrews 4:14–5:10, Matthew 1–28) survive because the reader parses
+  // the reference itself; book/chapter/verse stay as a fallback.
+  const passage = String(ref).replace(/[–—]/g,"-").replace(/\s+/g," ").trim();
+  return `https://read.leleleling.site/bible.html?book=${order}&chapter=${chapter}&verse=${verse}` +
+    `&passage=${encodeURIComponent(passage)}&only=1&v=${v}&lang=${lang}`;
 }
 
 /* ---------- BibleProject book-overview posters ----------

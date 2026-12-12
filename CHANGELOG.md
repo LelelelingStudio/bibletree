@@ -10,6 +10,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project intends to follow [Semantic Versioning](https://semver.org/)
 once tagged releases begin.
 
+## [Unreleased] - 2026-12-12
+
+**Scripture links open one passage at a time.**
+
+### Changed
+- Every "Where to read" reference now links to the lelele Read Bible reader with
+  `&passage=<reference>&only=1`, so one button opens one page showing only that
+  passage (BibleGateway-style) instead of dropping the reader at the chapter's
+  first verse. Verse ranges, comma lists (`3:5-7,9`), cross-chapter ranges
+  (`Hebrews 4:14–5:10`) and whole-book ranges (`Matthew 1–28`) are all carried
+  through, because the reader parses the reference itself.
+- `book`/`chapter`/`verse` stay in the link as a fallback for older reader
+  builds; the reader ignores them once `passage` is present.
+- In the reader, hovering a verse in that view shows "Continue from here", which
+  switches to the full chapter — so the map still leads into the whole text.
+
 ## [1.4.1-beta] - 2026-11-17
 
 **A Share button, and a search-engine check-up.**
